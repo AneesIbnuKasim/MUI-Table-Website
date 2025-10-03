@@ -10,6 +10,7 @@ import React from 'react'
     function CustomPagination({ count, page, rowsPerPage, onPageChange }) {
         const handleBack = (event) => onPageChange(event, page - 1);
         const handleNext = (event) => onPageChange(event, page + 1);
+        const handleLast = (event) => onPageChange(event, Math.ceil(count / rowsPerPage)-1)
       
         return (
           <Stack direction={'row'} gap={2}>
@@ -22,6 +23,13 @@ import React from 'react'
             <CustomButton sx={{width:2}} variant='outlined'>
                 {page+1}
             </CustomButton>
+            <Stack spacing={1} direction={'row'} sx={{alignItems:'center'}}>
+            <CustomButton onClick={handleLast} sx={{width:2}} variant='outlined'>
+                {Math.ceil(count / rowsPerPage)}
+            </CustomButton >
+            <Typography variant='body2' >Pages</Typography>
+            </Stack>
+
           </Stack>
         );
       }

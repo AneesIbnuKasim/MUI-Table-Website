@@ -16,38 +16,19 @@ const StyledContainer = styled(TableContainer)(({theme})=>({
     width:900
 }))
 const StyledCell = styled(TableCell)(({theme})=>({
-    top:67,
+    top:73,
     backgroundColor: '#93cf9e'
 }))
 
-function TableComp() {
+function TableComp({searchQuery, setSearchQuery}) {
 
-    const [sortBy, SetSortBy] = useState('')
-    const [order, SetOrder] = useState('asc')
+    const [sortBy, setSortBy] = useState('');
+    const [order, setOrder] = useState('asc');
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(10);
 
-    // -------------------------Handle sorting functionality-------------------
-    const displayData = useMemo(()=>{
-        switch(sortBy) {
-            case '' : return rows
-            case 'name' : return [...rows].sort((a,b)=>order === 'asc' ? a.name.localeCompare(b.name): b.name.localeCompare(a.name)) 
-            case 'age' : return [...rows].sort((a,b)=> order==='asc'? a.age-b.age : b.age-a.age)
-            case 'date' : return [...rows].sort((a,b)=>{ 
-                let [dayA, monthA, yearA ] = a.date.split('/').map(Number)
-                let [dayB, monthB, yearB ] = b.date.split('/').map(Number)
-                let dateA = new Date(yearA, monthA - 1, dayA);
-                let dateB = new Date(yearB, monthB - 1, dayB);
-
-                return order === 'asc' ? dateA - dateB : dateB - dateA;
-            });
-         }
-    },[rows,sortBy,order])
-
-
-
     const handleOrder = ()=>{
-        SetOrder(prev=>{
+        setOrder(prev=>{
             return prev === 'asc' ? 'dec' : 'asc'
         })
     }
@@ -65,20 +46,46 @@ function TableComp() {
         setPage(0);
       };
 
-    // -----------------------------Handle data per page-------------------------
+    // -----------------------------Handle search-------------------------
+const filteredData = useMemo(() => {
+  if (!searchQuery) return rows;
+  return rows.filter((row) =>
+    row.name.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+}, [searchQuery, rows]);
 
-      const paginatedData = useMemo(()=>{
-        const start = page * rowsPerPage
-        const end = start + rowsPerPage
-        return displayData.slice(start, end)
-      },[displayData, page, rowsPerPage])
+    // -----------------------------Handle sort-------------------------
+const sortedData = useMemo(() => {
+  if (!sortBy) return filteredData;
 
+  return [...filteredData].sort((a, b) => {
+    switch (sortBy) {
+      case 'name':
+        return order === 'asc'
+          ? a.name.localeCompare(b.name)
+          : b.name.localeCompare(a.name);
+      case 'age':
+        return order === 'asc' ? a.age - b.age : b.age - a.age;
+      case 'date': {
+        const [dayA, monthA, yearA] = a.date.split('/').map(Number);
+        const [dayB, monthB, yearB] = b.date.split('/').map(Number);
+        const dateA = new Date(yearA, monthA - 1, dayA);
+        const dateB = new Date(yearB, monthB - 1, dayB);
+        return order === 'asc' ? dateA - dateB : dateB - dateA;
+      }
+      default:
+        return 0;
+    }
+  });
+}, [filteredData, sortBy, order]);
 
-
-    useEffect(()=>{
-        console.log(displayData,'sorted');
-        
-    },[displayData])
+    // -----------------------------Handle Pagination-------------------------
+const paginatedData = useMemo(() => {
+  const start = page * rowsPerPage;
+  const end = start + rowsPerPage;
+  return sortedData.slice(start, end);
+}, [sortedData, page, rowsPerPage]);
+    
 
     
   return (
@@ -88,7 +95,7 @@ function TableComp() {
         <Table stickyHeader aria-label="sticky table"  >
             <TableHead >
                 <TableRow>
-                    <TableCell>Name</TableCell>
+                    <TableCell >Name</TableCell>
                     <TableCell>Status</TableCell>
                     <TableCell>Date</TableCell>
                     <TableCell >
@@ -102,8 +109,7 @@ function TableComp() {
           sx={{height:'40px'}}
           value={sortBy}
           label="sortby"
-          onChange={(e)=>SetSortBy(e.target.value)}
-          
+          onChange={(e)=>setSortBy(e.target.value)}
           >
           <MenuItem value={'name'}>Name</MenuItem>
           <MenuItem value={'age'}>Age</MenuItem>
@@ -117,7 +123,7 @@ function TableComp() {
         </IconButton>
         </Stack>
                     </TableCell>
-                    <TableCell>Name</TableCell>
+                    <TableCell></TableCell>
                 </TableRow>
 
                 <TableRow>
@@ -130,7 +136,7 @@ function TableComp() {
                 </TableHead>
             <TableBody >
                 {
-                    paginatedData.map((row,index)=>(
+                    (paginatedData).map((row,index)=>(
                         <TableRow key={index} hover>
                     <TableCell>{row.name}</TableCell>
                     <TableCell><Chip sx={{borderRadius:'50%', width:'20px', height:'20px'}} color={row.status === 'active' ? 'success': row.status=== 'inactive' ? 'error': 'warning' } variant='contained' /> {row.status}</TableCell>
@@ -152,8 +158,7 @@ function TableComp() {
     <TablePagination 
         rowsPerPageOptions={[]}
         labelDisplayedRows={()=>''}
-        
-        count={rows.length}
+        count={sortedData.length}
         rowsPerPage={rowsPerPage}
         page={page}
         ActionsComponent={(props)=>(<CustomPagination {...props} />)}
