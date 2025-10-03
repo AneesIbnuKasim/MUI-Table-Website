@@ -26,26 +26,11 @@ function TableComp() {
     const [sortedRows, SetSortedRows] = useState([])
 
     // -------------------------Handle sorting functionality-------------------
-    // const handleSort = (e)=>{
-    //     const value = e.target.value
-    //     SetSortBy(value)
-    //     console.log('sortby',value);
-        
-    //     switch(value) {
-    //         case 'name': 
-    //     SetSortedRows(sortedRow)
-    //         break
-    //         default: console.log('nochange');
-            
-    //     }
-    // }
-
     const displayData = useMemo(()=>{
         switch(sortBy) {
             case '' : return rows
-            case 'name' : console.log('here');
-            
-            return [...rows].sort((a,b)=>order === 'asc' ? a.name.localeCompare(b.name): b.name.localeCompare(a.name)) 
+            case 'name' : return [...rows].sort((a,b)=>order === 'asc' ? a.name.localeCompare(b.name): b.name.localeCompare(a.name)) 
+            case 'age' : return [...rows].sort((a,b)=> order==='asc'? a.age-b.age : b.age-a.age)
          }
     },[rows,sortBy,order])
 
