@@ -3,13 +3,10 @@ import React, { useEffect, useState } from 'react'
 import CheckBoxIcon from '@mui/icons-material/CheckBox';
 import PersonIcon from '@mui/icons-material/Person';
 import MenuIcon from '@mui/icons-material/Menu';
+import SearchIcon from '@mui/icons-material/Search';
 
 function NavBar({searchQuery, setSearchQuery}) {
 
-    useEffect(()=>{
-        console.log(searchQuery);
-        
-    },[searchQuery])
   return (
     <Box>
         <AppBar>
@@ -21,7 +18,7 @@ function NavBar({searchQuery, setSearchQuery}) {
                     </Typography>
                 </Stack>
                 <Stack direction={'row'} spacing={1}>
-                    <InputBase value={searchQuery} onChange={(e)=>setSearchQuery(e.target.value)} placeholder='search...' sx={{backgroundColor:'white',padding:'2px 8px',}} />
+                    <InputBase startAdornment={<SearchIcon/>} value={searchQuery} onChange={(e)=>setSearchQuery(e.target.value)} placeholder='search...' sx={{backgroundColor:'white',padding:'2px 8px',}} />
                     <IconButton ><PersonIcon fontSize='medium' /></IconButton>
                     <IconButton><MenuIcon fontSize='medium' /></IconButton>
                 </Stack>

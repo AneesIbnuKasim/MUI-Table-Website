@@ -1,7 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import { Box, Button, Chip, FormControl, IconButton, InputBase, InputLabel, MenuItem, Paper, Select, Stack, styled, Table, TableBody, TableCell, TableContainer, TableHead, TablePagination, TableRow, TextField, Typography } from '@mui/material'
-import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
-import SearchIcon from '@mui/icons-material/Search';
+import { Box, Button, Chip, FormControl, IconButton, InputBase, InputLabel, MenuItem, Paper, Select, Stack, styled, Table, TableBody, TableCell, TableContainer, TableHead, TablePagination, TableRow, Typography } from '@mui/material'
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
@@ -101,11 +99,10 @@ const paginatedData = useMemo(() => {
                     <TableCell >
      {/* -----------sort options----------- */}
      <Stack direction={'row'}>
-                    <FormControl fullWidth>
-        <InputLabel id="select-sort">Sort By</InputLabel>
+        <FormControl fullWidth variant='outlined'>
+        <InputLabel sx={{top:-6}} >Sort By</InputLabel>
         <Select
-          labelId="demo-simple-select-label"
-          id="demo-simple-select"
+          id="select-input"
           sx={{height:'40px'}}
           value={sortBy}
           label="sortby"
@@ -154,7 +151,7 @@ const paginatedData = useMemo(() => {
         </Table>
     </StyledContainer>
     </Paper>
-    <Paper elevation={5} sx={{margin:'auto',mt:5, width:900, height:100, display:'flex',justifyContent:'center',alignItems:'center'}}>
+    <Paper elevation={5} sx={{margin:'auto',mt:5, width:900, paddingBottom:5, height:'auto', display:'flex',justifyContent:'center',alignItems:'center'}}>
     <TablePagination 
         rowsPerPageOptions={[]}
         labelDisplayedRows={()=>''}
@@ -164,6 +161,7 @@ const paginatedData = useMemo(() => {
         ActionsComponent={(props)=>(<CustomPagination {...props} />)}
         onPageChange={handleChangePage}
         onRowsPerPageChange={handleChangeRowsPerPage}
+        sx={{border:'none'}}
       />
     </Paper>
 </>
